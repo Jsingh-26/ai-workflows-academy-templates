@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Click PowerPoint Deck: free template | AI Workflows Academy</title>
+<meta name="description" content="One click in a Google Sheet builds an editable PowerPoint deck every week. Claude writes the script once; after that no AI runs and it costs nothing.">
+
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/site.css">
+
+<script>
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+window.va('beforeSend', function (e) { try { var u = new URL(e.url); u.search = ''; u.hash = ''; e.url = u.toString(); } catch (x) {} return e; });
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><img src="/assets/logo.png" alt=""><a href="/">AI Workflows Academy</a></header>
+
+<span class="pill">Free template</span>
+<h1>One Click PowerPoint Deck</h1>
+<p class="lede">One click in a Google Sheet builds an editable PowerPoint deck every week. Claude writes the script once; after that no AI runs and it costs nothing.</p>
+<div class="cta">
+  <a class="btn primary" href="/deck/copy/">Make my copy</a>
+  <a class="btn ghost" href="/deck/download/">Download the files (.zip)</a>
+</div>
+<p class="note">"Make my copy" opens Google Sheets and puts a copy in your own Google account, with the script already inside. No sign-up here.
+<a href="https://www.youtube.com/@aiworkflowsacademy">Watch on YouTube</a>.</p>
+
+<h2>Get it running</h2>
+<ol class="steps">
+  <li>Click <b>Make my copy</b>, then <b>Make a copy</b> in Google Sheets.</li>
+  <li>In your copy, open the <b>Reports</b> menu and click <b>Build Monday deck</b>. If the menu isn't there yet, reload the page once.</li>
+  <li>The first time, Google asks you to authorize the script. It's your own copy, in your own account. On a personal account you may see "Google hasn't verified this app": click <b>Advanced</b>, then continue.</li>
+  <li>The editable <code>.pptx</code> lands in your Downloads folder. Every week after that: add the new rows and click once.</li>
+</ol>
+
+<h2>Every prompt from the video</h2>
+<p class="note">Paste these into Claude (or any AI chat). You only need AI once, to write or change the script.</p>
+<p class="note">After that, the button in your Sheet runs with no AI and costs nothing.</p>
+<h3>1. The first prompt</h3>
+<div class="codebox prompt"><button class="copy" data-target="prompt1">Copy</button><pre id="prompt1">Write a Google Apps Script that builds an editable PowerPoint deck from my Google Sheet.
+
+Data: tab &quot;Sales&quot;, headers in row 1, columns in this order: Week (date), Region, Revenue, Orders, Returns, Target. One row per region per week.
+
+Add a menu &quot;Reports&quot; with one item, &quot;Build Monday deck&quot;. It opens a small window that builds the deck in the browser with PptxGenJS and downloads a .pptx named by company and week.
+
+Slides, 16:9, for the latest week:
+1. Cover: company name and week.
+2. Four tiles: revenue, orders, average order, return rate, with % change vs last week.
+3. Column chart: revenue vs target by region.
+4. Line chart: revenue vs target, all weeks.
+5. Table: region, revenue, target, % vs target, orders.
+6. &quot;What stood out&quot;: four sentences from fixed rules.
+
+Every chart must be a native, editable PowerPoint chart, never an image. No AI or paid service at runtime. Send dates from Apps Script to the browser as text. Colors: green 1F4E46, amber E8A33D. Give me Code.gs and DeckBuilder.html, plus setup steps.</pre></div>
+<h3>2. Changes, one sentence at a time</h3>
+<p class="note">Send these in the same chat, one at a time, and paste the updated files back into Apps Script.</p>
+<div class="codebox prompt"><button class="copy" data-target="prompt2">Copy</button><pre id="prompt2">On the trend chart, add a third line: the four-week average of revenue.</pre></div>
+<div class="codebox prompt"><button class="copy" data-target="prompt3">Copy</button><pre id="prompt3">Add a slide with a horizontal bar chart of return rate by region, editable in PowerPoint.</pre></div>
+<div class="codebox prompt"><button class="copy" data-target="prompt4">Copy</button><pre id="prompt4">Add a scorecard picture: one card per region with percent of target, green at 100 or more, amber from 90, red below 90.</pre></div>
+<div class="codebox prompt"><button class="copy" data-target="prompt5">Copy</button><pre id="prompt5">Add a slide called Open actions that reads my Actions tab (columns: Action, Owner, Due, Status). Leave out rows marked Done, and show overdue dates in red.</pre></div>
+<div class="codebox prompt"><button class="copy" data-target="prompt6">Copy</button><pre id="prompt6">Add a section called Region deep dive: a divider slide, then one slide per region with that region&#x27;s twelve-week revenue against target as a line chart.</pre></div>
+<h3>3. Getting your own data in</h3>
+<div class="codebox prompt"><button class="copy" data-target="prompt7">Copy</button><pre id="prompt7">My weekly numbers live in [your system]. How do I get them into a Google Sheet automatically, every morning?</pre></div>
+
+<h2>Prefer to paste the script yourself?</h2>
+<p class="note">Open any Google Sheet, go to Extensions &gt; Apps Script, replace <code>Code.gs</code> with the first file, then add an HTML file named <code>DeckBuilder</code> with the second. The zip has the sample data and a README with every step.</p>
+<h3><code>Code.gs</code></h3>
+<div class="codebox"><button class="copy" data-target="file0">Copy</button><pre id="file0">// Monday Deck Builder (Google Sheets + Apps Script, free).
+// Adds a Reports menu to the sheet. Build Monday deck opens a small window
+// that turns the Sales tab into an editable PowerPoint and downloads it.
+// Claude wrote this once. Running it uses no AI and costs nothing.
+/** @OnlyCurrentDoc */
+
+// Things you may change -------------------------------------------------
+const SETTINGS = {
+  company: &#x27;Quillmoor Outfitters&#x27;,   // shown on the cover slide
+  sheetName: &#x27;Sales&#x27;,                // the tab that holds the data
+  actionsName: &#x27;Actions&#x27;,            // the tab that holds the action list
+};
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu(&#x27;Reports&#x27;)
+    .addItem(&#x27;Build Monday deck&#x27;, &#x27;openDeckBuilder&#x27;)
+    .addToUi();
+}
+
+function openDeckBuilder() {
+  const html = HtmlService.createHtmlOutputFromFile(&#x27;DeckBuilder&#x27;)
+    .setWidth(420).setHeight(220);
+  SpreadsheetApp.getUi().showModalDialog(html, &#x27;Building your deck&#x27;);
+}
+
+// Called from the window. Dates are sent as text, because Apps Script
+// cannot pass Date objects to the browser.
+function getSalesData() {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(SETTINGS.sheetName);
+  const values = sheet.getDataRange().getValues().slice(1).filter(r =&gt; r[0]);
+  const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+  return {
+    company: SETTINGS.company,
+    rows: values.map(r =&gt; ({
+      week: Utilities.formatDate(new Date(r[0]), tz, &#x27;yyyy-MM-dd&#x27;),
+      region: String(r[1]),
+      revenue: Number(r[2]),
+      orders: Number(r[3]),
+      returns: Number(r[4]),
+      target: Number(r[5]),
+    })),
+    actions: getActions(tz),
+  };
+}
+
+// The Actions tab: Action | Owner | Due | Status. Due dates go as text too.
+function getActions(tz) {
+  const sheet = SpreadsheetApp.getActive().getSheetByName(SETTINGS.actionsName);
+  if (!sheet) return [];
+  const values = sheet.getDataRange().getValues().slice(1).filter(r =&gt; r[0]);
+  return values.map(r =&gt; ({
+    action: String(r[0]),
+    owner: String(r[1]),
+    due: Utilities.formatDate(new Date(r[2]), tz, &#x27;yyyy-MM-dd&#x27;),
+    status: String(r[3]),
+  }));
+}
+</pre></div>
+<h3><code>DeckBuilder.html</code></h3>
+<div class="codebox"><button class="copy" data-target="file1">Copy</button><pre id="file1">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;base target=&quot;_top&quot;&gt;
+  &lt;script src=&quot;https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    body { font-family: Arial, sans-serif; padding: 16px; color: #22262A; }
+    #status { font-size: 15px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id=&quot;status&quot;&gt;Reading the sheet...&lt;/div&gt;
+  &lt;script&gt;
+// ---- The deck, slide by slide ----
+const GREEN = &#x27;1F4E46&#x27;, AMBER = &#x27;E8A33D&#x27;, INK = &#x27;22262A&#x27;, GREY = &#x27;8A9296&#x27;, GOOD = &#x27;2E8B57&#x27;, BAD = &#x27;C0392B&#x27;;
+
+function totals(rows) {
+  const t = { revenue: 0, orders: 0, returns: 0, target: 0 };
+  rows.forEach(r =&gt; { t.revenue += r.revenue; t.orders += r.orders; t.returns += r.returns; t.target += r.target; });
+  t.aov = t.revenue / t.orders;
+  t.returnRate = t.returns / t.orders;
+  return t;
+}
+
+const money = n =&gt; &#x27;$&#x27; + Math.round(n).toLocaleString(&#x27;en-US&#x27;);
+const pct = (n, digits) =&gt; (n &gt;= 0 ? &#x27;+&#x27; : &#x27;&#x27;) + (n * 100).toFixed(digits) + &#x27;%&#x27;;
+const MONTHS = [&#x27;Jan&#x27;, &#x27;Feb&#x27;, &#x27;Mar&#x27;, &#x27;Apr&#x27;, &#x27;May&#x27;, &#x27;Jun&#x27;, &#x27;Jul&#x27;, &#x27;Aug&#x27;, &#x27;Sep&#x27;, &#x27;Oct&#x27;, &#x27;Nov&#x27;, &#x27;Dec&#x27;];
+const shortDate = iso =&gt; MONTHS[Number(iso.slice(5, 7)) - 1] + &#x27; &#x27; + Number(iso.slice(8, 10));
+
+function change(now, before, lowerIsBetter) {
+  const p = (now - before) / before;
+  const good = lowerIsBetter ? p &lt;= 0 : p &gt;= 0;
+  return { text: pct(p, 1) + &#x27; vs last week&#x27;, color: good ? GOOD : BAD };
+}
+
+function buildDeck(data) {
+  // 1. Group the rows by week
+  const weeks = [...new Set(data.rows.map(r =&gt; r.week))].sort();
+  const byWeek = w =&gt; data.rows.filter(r =&gt; r.week === w);
+  const thisWeek = weeks[weeks.length - 1], lastWeek = weeks[weeks.length - 2];
+  const now = totals(byWeek(thisWeek)), prev = totals(byWeek(lastWeek));
+  const rows = byWeek(thisWeek).sort((a, b) =&gt; a.region.localeCompare(b.region));
+
+  const pptx = new PptxGenJS();
+  pptx.layout = &#x27;LAYOUT_WIDE&#x27;;                       // 13.33 x 7.5 inches
+  const title = (slide, words) =&gt;
+    slide.addText(words, { x: 0.6, y: 0.35, w: 12, h: 0.8, fontSize: 30, bold: true, color: GREEN, fontFace: &#x27;Arial&#x27; });
+
+  // 2. Cover
+  let s = pptx.addSlide();
+  s.background = { color: GREEN };
+  s.addShape(&#x27;rect&#x27;, { x: 0.8, y: 2.2, w: 1.2, h: 0.08, fill: { color: AMBER } });
+  s.addText(data.company, { x: 0.8, y: 2.4, w: 11, h: 1, fontSize: 44, bold: true, color: &#x27;FFFFFF&#x27;, fontFace: &#x27;Arial&#x27; });
+  s.addText(&#x27;Weekly sales review, week of &#x27; + shortDate(thisWeek) + &#x27;, &#x27; + thisWeek.slice(0, 4),
+    { x: 0.8, y: 3.5, w: 11, h: 0.8, fontSize: 24, color: &#x27;D9E6E2&#x27;, fontFace: &#x27;Arial&#x27; });
+
+  // 3. Four numbers that matter
+  s = pptx.addSlide();
+  title(s, &#x27;This week at a glance&#x27;);
+  const tiles = [
+    [&#x27;Revenue&#x27;, money(now.revenue), change(now.revenue, prev.revenue)],
+    [&#x27;Orders&#x27;, now.orders.toLocaleString(&#x27;en-US&#x27;), change(now.orders, prev.orders)],
+    [&#x27;Average order&#x27;, &#x27;$&#x27; + now.aov.toFixed(2), change(now.aov, prev.aov)],
+    [&#x27;Return rate&#x27;, (now.returnRate * 100).toFixed(1) + &#x27;%&#x27;, change(now.returnRate, prev.returnRate, true)],
+  ];
+  tiles.forEach(([label, value, note], i) =&gt; {
+    const x = 0.6 + i * 3.1;
+    s.addShape(&#x27;roundRect&#x27;, { x, y: 1.7, w: 2.9, h: 2.3, fill: { color: &#x27;F4F6F5&#x27; }, line: { color: &#x27;DDE3E1&#x27; }, rectRadius: 0.1 });
+    s.addText(label, { x: x + 0.2, y: 1.85, w: 2.5, h: 0.4, fontSize: 16, color: GREY, fontFace: &#x27;Arial&#x27; });
+    s.addText(value, { x: x + 0.2, y: 2.35, w: 2.6, h: 0.9, fontSize: 34, bold: true, color: INK, fontFace: &#x27;Arial&#x27; });
+    s.addText(note.text, { x: x + 0.2, y: 3.3, w: 2.6, h: 0.4, fontSize: 13, color: note.color, fontFace: &#x27;Arial&#x27; });
+  });
+
+  // 4. Revenue by region vs target: a real, editable chart
+  s = pptx.addSlide();
+  title(s, &#x27;Revenue by region vs target&#x27;);
+  s.addChart(pptx.ChartType.bar, [
+    { name: &#x27;Revenue&#x27;, labels: rows.map(r =&gt; r.region), values: rows.map(r =&gt; r.revenue) },
+    { name: &#x27;Target&#x27;, labels: rows.map(r =&gt; r.region), values: rows.map(r =&gt; r.target) },
+  ], { x: 0.6, y: 1.4, w: 12, h: 5.6, barDir: &#x27;col&#x27;, chartColors: [GREEN, AMBER],
+       showLegend: true, legendPos: &#x27;t&#x27;, legendFontSize: 14, valAxisLabelFormatCode: &#x27;$#,##0&#x27;,
+       catAxisLabelFontSize: 16, valAxisLabelFontSize: 13 });
+
+  // 5. Twelve-week trend: another editable chart
+  s = pptx.addSlide();
+  title(s, &#x27;Revenue, last 12 weeks&#x27;);
+  const recent = weeks.slice(-12);
+  const labels = recent.map(shortDate);
+  const revenue = recent.map(w =&gt; totals(byWeek(w)).revenue);
+  // Four-week average: the first three weeks average the weeks there are so far
+  const average = revenue.map((v, i) =&gt; {
+    const last4 = revenue.slice(Math.max(0, i - 3), i + 1);
+    return Math.round(last4.reduce((a, b) =&gt; a + b, 0) / last4.length);
+  });
+  s.addChart(pptx.ChartType.line, [
+    { name: &#x27;Revenue&#x27;, labels, values: revenue },
+    { name: &#x27;Target&#x27;, labels, values: recent.map(w =&gt; totals(byWeek(w)).target) },
+    { name: &#x27;4-week average&#x27;, labels, values: average },
+  ], { x: 0.6, y: 1.4, w: 12, h: 5.6, chartColors: [GREEN, AMBER, GREY], lineSize: 3, lineDataSymbol: &#x27;circle&#x27;,
+       showLegend: true, legendPos: &#x27;t&#x27;, legendFontSize: 14, valAxisLabelFormatCode: &#x27;$#,##0&#x27;,
+       catAxisLabelFontSize: 13, valAxisLabelFontSize: 13 });
+
+  // 6. Return rate by region: a horizontal bar chart, editable in PowerPoint
+  s = pptx.addSlide();
+  title(s, &#x27;Return rate by region&#x27;);
+  s.addChart(pptx.ChartType.bar, [
+    { name: &#x27;Return rate&#x27;, labels: rows.map(r =&gt; r.region), values: rows.map(r =&gt; r.returns / r.orders) },
+  ], { x: 0.6, y: 1.4, w: 12, h: 5.6, barDir: &#x27;bar&#x27;, chartColors: [AMBER], catAxisOrientation: &#x27;maxMin&#x27;,
+       valAxisLabelFormatCode: &#x27;0%&#x27;, showValue: true, dataLabelFormatCode: &#x27;0.0%&#x27;, dataLabelFontSize: 14,
+       catAxisLabelFontSize: 16, valAxisLabelFontSize: 13 });
+
+  // 7. The region table
+  s = pptx.addSlide();
+  title(s, &#x27;Region by region&#x27;);
+  const head = [&#x27;Region&#x27;, &#x27;Revenue&#x27;, &#x27;Target&#x27;, &#x27;vs target&#x27;, &#x27;Orders&#x27;]
+    .map(h =&gt; ({ text: h, options: { bold: true, color: &#x27;FFFFFF&#x27;, fill: { color: GREEN } } }));
+  const body = rows.map(r =&gt; {
+    const gap = (r.revenue - r.target) / r.target;
+    return [r.region, money(r.revenue), money(r.target),
+      { text: pct(gap, 0), options: { color: gap &gt;= 0 ? GOOD : BAD, bold: true } },
+      r.orders.toLocaleString(&#x27;en-US&#x27;)];
+  });
+  s.addTable([head, ...body], { x: 0.6, y: 1.6, w: 12, fontSize: 18, fontFace: &#x27;Arial&#x27;,
+    border: { type: &#x27;solid&#x27;, color: &#x27;DDE3E1&#x27;, pt: 1 }, rowH: 0.6 });
+
+  // 8. Scorecard: drawn as a picture on a canvas, then added as a PNG
+  s = pptx.addSlide();
+  title(s, &#x27;Scorecard&#x27;);
+  const canvas = document.createElement(&#x27;canvas&#x27;);
+  canvas.width = 2400;
+  canvas.height = 1000;
+  const ctx = canvas.getContext(&#x27;2d&#x27;);
+  ctx.textAlign = &#x27;center&#x27;;
+  rows.forEach((r, i) =&gt; {
+    const score = r.revenue / r.target;
+    const x = 30 + i * 595;
+    ctx.fillStyle = &#x27;#&#x27; + (score &gt;= 1 ? GOOD : score &gt;= 0.9 ? AMBER : BAD);
+    ctx.fillRect(x, 30, 555, 940);
+    ctx.fillStyle = &#x27;#FFFFFF&#x27;;
+    ctx.font = &#x27;bold 80px Arial&#x27;;
+    ctx.fillText(r.region, x + 277, 250);
+    ctx.font = &#x27;bold 180px Arial&#x27;;
+    ctx.fillText(Math.round(score * 100) + &#x27;%&#x27;, x + 277, 580);
+    ctx.font = &#x27;56px Arial&#x27;;
+    ctx.fillText(&#x27;of target&#x27;, x + 277, 720);
+  });
+  s.addImage({ data: canvas.toDataURL(&#x27;image/png&#x27;), x: 0.6, y: 1.5, w: 12, h: 5 });
+
+  // 9. Region deep dive: a divider slide, then one line chart per region
+  s = pptx.addSlide();
+  s.background = { color: GREEN };
+  s.addShape(&#x27;rect&#x27;, { x: 0.8, y: 2.2, w: 1.2, h: 0.08, fill: { color: AMBER } });
+  s.addText(&#x27;Region deep dive&#x27;, { x: 0.8, y: 2.4, w: 11, h: 1, fontSize: 44, bold: true, color: &#x27;FFFFFF&#x27;, fontFace: &#x27;Arial&#x27; });
+  s.addText(&#x27;Twelve weeks of revenue against target, one region at a time&#x27;,
+    { x: 0.8, y: 3.5, w: 11, h: 0.8, fontSize: 24, color: &#x27;D9E6E2&#x27;, fontFace: &#x27;Arial&#x27; });
+  const last12 = weeks.slice(-12);
+  rows.forEach(r =&gt; {
+    const region = w =&gt; totals(byWeek(w).filter(x =&gt; x.region === r.region));
+    s = pptx.addSlide();
+    title(s, r.region + &#x27;: revenue vs target, last 12 weeks&#x27;);
+    s.addChart(pptx.ChartType.line, [
+      { name: &#x27;Revenue&#x27;, labels: last12.map(shortDate), values: last12.map(w =&gt; region(w).revenue) },
+      { name: &#x27;Target&#x27;, labels: last12.map(shortDate), values: last12.map(w =&gt; region(w).target) },
+    ], { x: 0.6, y: 1.4, w: 12, h: 5.6, chartColors: [GREEN, AMBER], lineSize: 3, lineDataSymbol: &#x27;circle&#x27;,
+         showLegend: true, legendPos: &#x27;t&#x27;, legendFontSize: 14, valAxisLabelFormatCode: &#x27;$#,##0&#x27;,
+         catAxisLabelFontSize: 13, valAxisLabelFontSize: 13 });
+  });
+
+  // 10. Open actions from the Actions tab: Done rows left out, overdue dates in red
+  s = pptx.addSlide();
+  title(s, &#x27;Open actions&#x27;);
+  const open = data.actions.filter(a =&gt; a.status !== &#x27;Done&#x27;);
+  const actionHead = [&#x27;Action&#x27;, &#x27;Owner&#x27;, &#x27;Due&#x27;, &#x27;Status&#x27;]
+    .map(h =&gt; ({ text: h, options: { bold: true, color: &#x27;FFFFFF&#x27;, fill: { color: GREEN } } }));
+  const actionRows = open.map(a =&gt; [a.action, a.owner,
+    { text: shortDate(a.due), options: a.due &lt; thisWeek ? { color: BAD, bold: true } : {} }, a.status]);
+  s.addTable([actionHead, ...actionRows], { x: 0.6, y: 1.6, w: 12, colW: [6, 2, 1.6, 2.4], fontSize: 18,
+    fontFace: &#x27;Arial&#x27;, border: { type: &#x27;solid&#x27;, color: &#x27;DDE3E1&#x27;, pt: 1 }, rowH: 0.6 });
+
+  // 11. What stood out: written by simple rules, not by AI
+  s = pptx.addSlide();
+  title(s, &#x27;What stood out&#x27;);
+  const ratio = r =&gt; r.revenue / r.target;
+  const best = rows.reduce((a, b) =&gt; (ratio(b) &gt; ratio(a) ? b : a));
+  const worst = rows.reduce((a, b) =&gt; (ratio(b) &lt; ratio(a) ? b : a));
+  const notes = [
+    best.region + &#x27; led the week at &#x27; + pct(ratio(best) - 1, 0) + &#x27; against target.&#x27;,
+    ratio(worst) &lt; 1
+      ? worst.region + &#x27; missed target by &#x27; + pct(1 - ratio(worst), 0).slice(1) + &#x27;.&#x27;
+      : worst.region + &#x27; was closest to target, still &#x27; + pct(ratio(worst) - 1, 0) + &#x27;.&#x27;,
+    &#x27;Total revenue moved &#x27; + change(now.revenue, prev.revenue).text + &#x27;.&#x27;,
+    &#x27;Return rate is &#x27; + (now.returnRate * 100).toFixed(1) + &#x27;%, from &#x27; + (prev.returnRate * 100).toFixed(1) + &#x27;% last week.&#x27;,
+  ];
+  s.addText(notes.map(n =&gt; ({ text: n, options: { bullet: true, breakLine: true } })),
+    { x: 0.8, y: 1.6, w: 11.5, h: 4, fontSize: 22, color: INK, fontFace: &#x27;Arial&#x27;, paraSpaceAfter: 14, valign: &#x27;top&#x27; });
+
+  return { pptx, fileName: data.company.replace(/\W+/g, &#x27;_&#x27;) + &#x27;_Weekly_&#x27; + thisWeek + &#x27;.pptx&#x27; };
+}
+// ---- End of the deck ----
+
+google.script.run
+  .withSuccessHandler(data =&gt; {
+    document.getElementById(&#x27;status&#x27;).textContent = &#x27;Building &#x27; + data.rows.length + &#x27; rows into slides...&#x27;;
+    const { pptx, fileName } = buildDeck(data);
+    pptx.writeFile({ fileName }).then(() =&gt; {
+      document.getElementById(&#x27;status&#x27;).textContent = &#x27;Done: &#x27; + fileName + &#x27; is in your Downloads.&#x27;;
+    });
+  })
+  .withFailureHandler(err =&gt; {
+    document.getElementById(&#x27;status&#x27;).textContent = &#x27;Could not read the sheet: &#x27; + err.message;
+  })
+  .getSalesData();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></div>
+
+<h2>Good to know</h2>
+<ul>
+  <li>It needs an internet connection: the slide library (PptxGenJS, MIT license) loads from cdn.jsdelivr.net.</li>
+  <li>It reads the columns by position. If yours differ, paste the script into Claude and say what changed.</li>
+  <li>It needs at least two weeks of data, because the first slide compares this week with last week.</li>
+  <li>Check the numbers in your deck before you send it. No warranty.</li>
+</ul>
+<script>
+document.querySelectorAll('.copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.target).innerText;
+    navigator.clipboard.writeText(t).then(function () {
+      b.textContent = 'Copied'; b.classList.add('done');
+      setTimeout(function () { b.textContent = 'Copy'; b.classList.remove('done'); }, 1800);
+    });
+  });
+});
+</script>
+
+<footer>
+Free templates from <a href="https://www.youtube.com/@aiworkflowsacademy">AI Workflows Academy</a> on YouTube. Every company and number in them is made up.
+Use, change and share them freely (MIT license). This site counts page visits only: no cookies, no names or emails, no sign-up.
+</footer>
+</div>
+</body>
+</html>

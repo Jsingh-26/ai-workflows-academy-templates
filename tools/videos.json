@@ -1,0 +1,12 @@
+{
+  "deck": {
+    "title": "One Click PowerPoint Deck",
+    "folder": "one-click-powerpoint-deck",
+    "tagline": "One click in a Google Sheet builds an editable PowerPoint deck every week. Claude writes the script once; after that no AI runs and it costs nothing.",
+    "copy_url": "https://docs.google.com/spreadsheets/d/145grCNmQjuK_Be9LwWITtKtT-4Pts9AIL88Q-vIdlN8/copy",
+    "video_url": "https://www.youtube.com/@aiworkflowsacademy",
+    "video_label": "Watch on YouTube",
+    "code_files": ["Code.gs", "DeckBuilder.html"],
+    "zip_files": ["README.md", "Code.gs", "DeckBuilder.html", "prompts.md", "Quillmoor_weekly_sales_SAMPLE.xlsx", "Actions_SAMPLE.csv", "data-sources/FromBigQuery.gs", "data-sources/FromDrive.gs"]
+  }
+}
